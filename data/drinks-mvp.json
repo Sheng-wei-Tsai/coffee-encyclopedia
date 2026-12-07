@@ -1,0 +1,39 @@
+{
+  "_meta": {
+    "description": "31 MVP drinks, balanced across regions and makeable at home. Full ~90-drink list is in the plan doc's database tab.",
+    "reviewed_by": null
+  },
+  "drinks": [
+    { "id": "espresso", "name": { "en": "Espresso", "zh_Hant": "義式濃縮" }, "region": "Italy", "base": "espresso", "dairy": "none", "temp": "hot", "components": "Single shot" },
+    { "id": "americano", "name": { "en": "Americano", "zh_Hant": "美式" }, "region": "Italy / USA", "base": "espresso", "dairy": "none", "temp": "hot", "components": "Espresso topped with hot water" },
+    { "id": "long-black", "name": { "en": "Long black", "zh_Hant": "Long black" }, "region": "Australia / New Zealand", "base": "espresso", "dairy": "none", "temp": "hot", "components": "Hot water first, then double espresso (keeps crema)" },
+    { "id": "macchiato", "name": { "en": "Macchiato", "zh_Hant": "瑪奇朵" }, "region": "Italy", "base": "espresso", "dairy": "milk", "temp": "hot", "components": "Espresso marked with a little foam" },
+    { "id": "cortado", "name": { "en": "Cortado", "zh_Hant": "Cortado" }, "region": "Spain", "base": "espresso", "dairy": "milk", "temp": "hot", "components": "Espresso cut with a little milk" },
+    { "id": "piccolo", "name": { "en": "Piccolo", "zh_Hant": "Piccolo" }, "region": "Australia", "base": "espresso", "dairy": "milk", "temp": "hot", "components": "Ristretto with milk in a small glass" },
+    { "id": "flat-white", "name": { "en": "Flat white", "zh_Hant": "馥列白" }, "region": "Australia / New Zealand", "base": "espresso", "dairy": "milk", "temp": "hot", "components": "Ristretto + steamed milk, thin foam", "claim": "Origin disputed between AU and NZ" },
+    { "id": "cappuccino", "name": { "en": "Cappuccino", "zh_Hant": "卡布奇諾" }, "region": "Italy", "base": "espresso", "dairy": "milk", "temp": "hot", "components": "Espresso + steamed milk + foam" },
+    { "id": "latte", "name": { "en": "Caffè latte", "zh_Hant": "拿鐵" }, "region": "Italy", "base": "espresso", "dairy": "milk", "temp": "hot", "components": "Espresso + lots of steamed milk" },
+    { "id": "mocha", "name": { "en": "Mocha", "zh_Hant": "摩卡" }, "region": "Global", "base": "espresso", "dairy": "milk", "temp": "hot", "components": "Espresso + chocolate + steamed milk" },
+    { "id": "affogato", "name": { "en": "Affogato", "zh_Hant": "阿法奇朵" }, "region": "Italy", "base": "espresso", "dairy": "ice-cream", "temp": "cold", "components": "Espresso over a scoop of ice cream" },
+    { "id": "marocchino", "name": { "en": "Marocchino", "zh_Hant": "Marocchino" }, "region": "Alessandria, Italy", "base": "espresso", "dairy": "milk", "temp": "hot", "components": "Espresso + cocoa + milk foam", "story": "Bar Carpano, first half of the 20th century; some in Milan call it Montebianco" },
+    { "id": "bicerin", "name": { "en": "Bicerin", "zh_Hant": "Bicerin" }, "region": "Turin, Italy", "base": "espresso", "dairy": "cream", "temp": "hot", "components": "Espresso + hot chocolate + cream, layered, unstirred" },
+    { "id": "caffe-leccese", "name": { "en": "Caffè leccese", "zh_Hant": "萊切杏仁冰咖啡" }, "region": "Lecce, Italy", "base": "espresso", "dairy": "plant", "temp": "cold", "components": "Ice + espresso + almond milk" },
+    { "id": "einspanner", "name": { "en": "Einspänner", "zh_Hant": "維也納單頭馬車" }, "region": "Vienna, Austria", "base": "espresso", "dairy": "cream", "temp": "hot", "components": "Mocca in a glass with lots of whipped cream", "story": "One-horse carriage; cream kept it warm for the driver. Iced cream-topped version now huge in Korea" },
+    { "id": "melange", "name": { "en": "Wiener Melange", "zh_Hant": "維也納米朗琪" }, "region": "Vienna, Austria", "base": "espresso", "dairy": "milk", "temp": "hot", "components": "Half coffee, half milk, foam on top" },
+    { "id": "irish-coffee", "name": { "en": "Irish coffee", "zh_Hant": "愛爾蘭咖啡" }, "region": "Ireland", "base": "filter", "dairy": "cream", "temp": "hot", "alcohol": true, "components": "Irish whiskey, coffee, sugar, floated cream", "story": "1943 in Ireland; Buena Vista, San Francisco in the 1950s" },
+    { "id": "cafe-bombon", "name": { "en": "Café bombón", "zh_Hant": "西班牙煉乳咖啡" }, "region": "Valencia, Spain", "base": "espresso", "dairy": "condensed", "temp": "hot", "components": "Equal parts condensed milk and espresso, layered" },
+    { "id": "cafe-de-olla", "name": { "en": "Café de olla", "zh_Hant": "墨西哥陶罐咖啡" }, "region": "Mexico", "base": "boiled", "dairy": "none", "temp": "hot", "components": "Clay-pot coffee with cinnamon and piloncillo", "claim": "Often traced to the Mexican Revolution era" },
+    { "id": "cafe-cubano", "name": { "en": "Café cubano (cafecito)", "zh_Hant": "古巴咖啡" }, "region": "Cuba", "base": "espresso", "dairy": "none", "temp": "hot", "components": "Espresso whipped with sugar into espumita" },
+    { "id": "turkish-coffee", "name": { "en": "Turkish coffee", "zh_Hant": "土耳其咖啡" }, "region": "Türkiye", "base": "boiled", "dairy": "none", "temp": "hot", "components": "Powder-fine coffee, water, sugar in a cezve, unfiltered", "story": "UNESCO intangible heritage (2013); fortune reading from grounds" },
+    { "id": "arabic-coffee", "name": { "en": "Arabic coffee (qahwa)", "zh_Hant": "阿拉伯咖啡" }, "region": "Arabian Peninsula", "base": "boiled", "dairy": "none", "temp": "hot", "components": "Light roast with cardamom, often saffron, from a dallah", "story": "UNESCO-listed; pour with right hand, shake cup when finished" },
+    { "id": "ca-phe-sua-da", "name": { "en": "Vietnamese iced milk coffee", "zh_Hant": "越南煉乳冰咖啡" }, "region": "Vietnam", "base": "phin", "dairy": "condensed", "temp": "cold", "components": "Phin drip onto condensed milk, stirred, over ice" },
+    { "id": "egg-coffee", "name": { "en": "Egg coffee (cà phê trứng)", "zh_Hant": "越南蛋咖啡" }, "region": "Hanoi, Vietnam", "base": "phin", "dairy": "egg", "temp": "hot", "components": "Egg yolk whipped with condensed milk over hot coffee", "story": "1940s milk shortage" },
+    { "id": "salt-coffee", "name": { "en": "Salt coffee (cà phê muối)", "zh_Hant": "越南鹽咖啡" }, "region": "Huế, Vietnam", "base": "phin", "dairy": "cream", "temp": "cold", "components": "Condensed milk, coffee, salted cream cap" },
+    { "id": "kopi", "name": { "en": "Kopi family", "zh_Hant": "Kopi 家族" }, "region": "Singapore / Malaysia", "base": "sock", "dairy": "varies", "temp": "both", "components": "Kopi = condensed milk; O = black; C = evaporated milk; kosong = no sugar; peng = iced; siew dai = less sugar; gah dai = more sugar" },
+    { "id": "south-indian-filter-coffee", "name": { "en": "South Indian filter coffee", "zh_Hant": "南印度濾壺咖啡" }, "region": "South India", "base": "filter", "dairy": "milk", "temp": "hot", "components": "Dark roast + chicory, filter decoction + hot milk, poured to froth" },
+    { "id": "sea-salt-coffee", "name": { "en": "Sea salt coffee", "zh_Hant": "海鹽咖啡" }, "region": "Taiwan", "base": "espresso", "dairy": "cream", "temp": "cold", "components": "Sweetened iced americano with sea-salt cream, shaken", "story": "85°C, launched December 2008" },
+    { "id": "dalgona", "name": { "en": "Dalgona coffee", "zh_Hant": "Dalgona 泡泡咖啡" }, "region": "South Korea", "base": "instant", "dairy": "milk", "temp": "cold", "components": "Equal instant coffee, sugar, hot water whipped over iced milk" },
+    { "id": "mont-blanc", "name": { "en": "Mont Blanc", "zh_Hant": "Mont Blanc" }, "region": "Melbourne, Australia", "base": "cold-brew", "dairy": "cream", "temp": "cold", "components": "Cold brew or espresso over ice, whipped cream with honey and orange juice, orange zest, nutmeg", "story": "Good Measure, Lygon Street, 2022; inspired by dalgona" },
+    { "id": "espresso-tonic", "name": { "en": "Espresso tonic", "zh_Hant": "濃縮通寧" }, "region": "Sweden", "base": "espresso", "dairy": "none", "temp": "cold", "components": "Double espresso poured into iced tonic", "claim": "Associated with Koppi Roasters, Helsingborg, 2007; some credit Oslo" }
+  ]
+}

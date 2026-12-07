@@ -1,0 +1,42 @@
+{
+  "_meta": {
+    "description": "26 brewing methods in 6 extraction families. Params are common starting points; Henry to verify before release.",
+    "families": {
+      "pressure": { "en": "Pressure", "zh_Hant": "加壓萃取" },
+      "percolation": { "en": "Percolation (drip)", "zh_Hant": "滴濾萃取" },
+      "immersion": { "en": "Immersion", "zh_Hant": "浸泡萃取" },
+      "vacuum": { "en": "Vacuum", "zh_Hant": "真空萃取" },
+      "decoction": { "en": "Boiled / decoction", "zh_Hant": "煮沸萃取" },
+      "cold": { "en": "Cold brew & iced", "zh_Hant": "冷萃與冰飲" }
+    },
+    "reviewed_by": null
+  },
+  "methods": [
+    { "id": "espresso", "family": "pressure", "name": { "en": "Espresso", "zh_Hant": "義式濃縮" }, "origin": "Italy", "params": "1:2, 90–96°C, 25–30 s, very fine", "interaction": "Grind vs shot-time mini game" },
+    { "id": "moka-pot", "family": "pressure", "name": { "en": "Moka pot", "zh_Hant": "摩卡壺" }, "origin": "Italy", "params": "~1:7–1:10, stovetop, ~5 min", "interaction": "Cross-section: steam pushes water up" },
+    { "id": "aeropress", "family": "pressure", "name": { "en": "AeroPress", "zh_Hant": "愛樂壓" }, "origin": "USA", "params": "1:12–1:16, 80–95°C, 1.5–3 min", "interaction": "Standard vs inverted flow" },
+    { "id": "cone-pour-over", "family": "percolation", "name": { "en": "Cone pour-over (V60 etc.)", "zh_Hant": "錐形手沖" }, "origin": "Popularised in Japan", "params": "1:15–1:17, 90–96°C, 2.5–4 min, medium-fine", "interaction": "Trace the pour path: spirals, pulses" },
+    { "id": "flat-bottom-pour-over", "family": "percolation", "name": { "en": "Flat-bottom dripper (Kalita etc.)", "zh_Hant": "平底濾杯" }, "origin": "Japan", "params": "1:15–1:17, 90–96°C, 3–4 min", "interaction": "Flow comparison with cone" },
+    { "id": "chemex", "family": "percolation", "name": { "en": "Chemex", "zh_Hant": "Chemex" }, "origin": "USA", "params": "1:15–1:17, thick paper filter", "interaction": "Filter folding tutorial" },
+    { "id": "nel-drip", "family": "percolation", "name": { "en": "Nel (flannel) drip", "zh_Hant": "法蘭絨濾布" }, "origin": "Japanese kissaten", "params": "Slow thin pour, mostly dark roast", "interaction": "Kissaten story + cloth care" },
+    { "id": "batch-brew", "family": "percolation", "name": { "en": "Batch brew", "zh_Hant": "美式滴濾機" }, "origin": "USA", "params": "~1:16–1:18 (SCA ~55 g/L)", "interaction": "Scale dose and water by servings" },
+    { "id": "neapolitan-flip", "family": "percolation", "name": { "en": "Neapolitan flip pot", "zh_Hant": "拿坡里翻轉壺" }, "origin": "Naples, Italy", "params": "Boil water, then flip the pot", "interaction": "Flip the phone to flip the pot" },
+    { "id": "chorreador", "family": "percolation", "name": { "en": "Chorreador", "zh_Hant": "哥斯大黎加布袋架" }, "origin": "Costa Rica", "params": "Cloth sock on wooden stand, manual pour", "interaction": "Traditional equipment gallery" },
+    { "id": "phin", "family": "percolation", "name": { "en": "Vietnamese phin", "zh_Hant": "越南 Phin" }, "origin": "Vietnam", "params": "~1:5–1:7, 4–5 min slow drip", "interaction": "Drip timer into condensed milk cup" },
+    { "id": "south-indian-filter", "family": "percolation", "name": { "en": "South Indian filter", "zh_Hant": "南印度濾壺" }, "origin": "South India", "params": "Two-chamber filter, often with chicory", "interaction": "Pour between tumbler and dabarah" },
+    { "id": "sock-filter", "family": "percolation", "name": { "en": "Sock filter (HK / kopi)", "zh_Hant": "港式絲襪／星馬布袋" }, "origin": "Hong Kong, Singapore, Malaysia", "params": "Cloth sock, repeated pours, evaporated or condensed milk", "interaction": "Shared tool with HK milk tea" },
+    { "id": "drip-bag", "family": "percolation", "name": { "en": "Drip bag", "zh_Hant": "掛耳包" }, "origin": "Japan", "params": "10–12 g per cup", "interaction": "Home starter tutorial" },
+    { "id": "french-press", "family": "immersion", "name": { "en": "French press", "zh_Hant": "法壓壺" }, "origin": "France / Italy", "params": "1:15, 93–96°C, 4 min, coarse", "interaction": "Plunge gesture" },
+    { "id": "clever-switch", "family": "immersion", "name": { "en": "Clever Dripper / Hario Switch", "zh_Hant": "聰明濾杯／Hario Switch" }, "origin": "Taiwan / Japan", "params": "Steep then release", "interaction": "Valve toggle" },
+    { "id": "siphon", "family": "vacuum", "name": { "en": "Siphon", "zh_Hant": "虹吸壺" }, "origin": "Invented in Europe, popularised in Japan", "params": "1:15, ~92°C, 1–1.5 min", "interaction": "Heat on/off moves water up and down" },
+    { "id": "cezve", "family": "decoction", "name": { "en": "Turkish cezve", "zh_Hant": "土耳其 Cezve" }, "origin": "Ottoman Empire / Türkiye", "params": "1:10, powder-fine, slow foam rise", "interaction": "Hot-sand heat control; fortune reading" },
+    { "id": "dallah", "family": "decoction", "name": { "en": "Arabic dallah", "zh_Hant": "阿拉伯 Dallah" }, "origin": "Arabian Peninsula", "params": "Light roast with cardamom, saffron", "interaction": "Hospitality etiquette simulation" },
+    { "id": "jebena", "family": "decoction", "name": { "en": "Ethiopian jebena", "zh_Hant": "衣索比亞 Jebena" }, "origin": "Ethiopia", "params": "Roast and grind fresh, multiple rounds", "interaction": "Three-round ceremony story" },
+    { "id": "olla", "family": "decoction", "name": { "en": "Mexican clay olla", "zh_Hant": "墨西哥陶罐" }, "origin": "Mexico", "params": "Cinnamon and piloncillo boiled together", "interaction": "Spice recipe card" },
+    { "id": "percolator", "family": "decoction", "name": { "en": "Percolator", "zh_Hant": "滲濾壺" }, "origin": "Popular in USA", "params": "Boiling water cycles repeatedly", "interaction": "Moka vs percolator comparison" },
+    { "id": "cold-brew", "family": "cold", "name": { "en": "Cold brew (immersion)", "zh_Hant": "冷萃浸泡" }, "origin": "Global", "params": "1:8 concentrate to 1:15, 12–24 h, coarse", "interaction": "Countdown + dilution calculator" },
+    { "id": "kyoto-drip", "family": "cold", "name": { "en": "Kyoto cold drip", "zh_Hant": "京都冰滴" }, "origin": "Kyoto, Japan", "params": "~1:10, ice-water drip 3–8 h", "interaction": "Drip-rate simulator" },
+    { "id": "japanese-iced", "family": "cold", "name": { "en": "Japanese iced pour-over", "zh_Hant": "日式冰手沖" }, "origin": "Japan", "params": "1:15 incl. ice, brew hot onto ice", "interaction": "Auto split of ice vs hot water" },
+    { "id": "nitro", "family": "cold", "name": { "en": "Nitro cold brew", "zh_Hant": "氮氣冷萃" }, "origin": "USA (Stumptown, 2013)", "params": "Cold brew infused with nitrogen", "interaction": "Cascading-bubble animation" }
+  ]
+}
