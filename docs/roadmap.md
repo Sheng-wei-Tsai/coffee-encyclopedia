@@ -15,8 +15,8 @@ Solo, part-time estimate: ~5–6 months to launch. Each gate must pass before th
 - [x] Scaffold app: `npx create-expo-app@latest app` (TypeScript, Expo Router) — or at repo root; keep `data/` and `docs/` as is. Done at repo root (Expo SDK 58, five placeholder tabs).
 - [x] Install Skia, Reanimated, Gesture Handler, expo-sensors, expo-haptics, expo-gl.
 - [x] `src/features/latte-sim/core/`: pure-TS grid fluid solver (advect → external force → project), 64×64 to 128×128.
-- [ ] Render dye (foam) over crema with Skia; finger = injection point; slider = pitcher height; slider = flow.
-- [ ] DeviceMotion tilt → gravity vector (low-pass filter, calibrate zero on entry).
+- [x] Render dye (foam) over crema with Skia; finger = injection point; slider = pitcher height; slider = flow. Done: `src/features/latte-sim/` (`/latte` tab); 64×64 grid runs ~2.5 ms/frame in desktop Chrome. Not yet tried on a phone.
+- [x] DeviceMotion tilt → gravity vector (low-pass filter, calibrate zero on entry). Manual tilt sliders when no sensor (desktop web). Untested on a real device.
 - [x] Unit tests: foam mass conserved; tilt moves surface toward the low side.
 - [ ] Spike `expo-gl` version of the same solver; measure fps on a mid-range Android device.
 - [x] Ancient-map prototype: SVG map in Skia, pinch/pan, timeline scrubber draws one route (Ethiopia → Yemen → Istanbul). Done: `src/features/map/`, data in `data/coffee-routes.json` (draft, needs review); coastlines are rough placeholders until the illustrated map.

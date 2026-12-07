@@ -1,4 +1,5 @@
 import { Tabs, TabList, TabTrigger, TabSlot, TabTriggerSlotProps, TabListProps } from 'expo-router/ui';
+import { useSyncExternalStore } from 'react';
 import { Pressable, View, StyleSheet, useWindowDimensions } from 'react-native';
 
 import { MaxContentWidth, Spacing } from '@/constants/theme';
@@ -39,9 +40,17 @@ export function TabButton({ children, isFocused, ref: _ref, ...props }: TabTrigg
   );
 }
 
+const noopSubscribe = () => () => {};
+
 export function CustomTabList(props: TabListProps) {
   const { width } = useWindowDimensions();
-  const narrow = width < 600;
+  // The server does not know the window width; match its HTML on the first client render.
+  const hydrated = useSyncExternalStore(
+    noopSubscribe,
+    () => true,
+    () => false,
+  );
+  const narrow = hydrated && width < 600;
   return (
     <View {...props} style={styles.tabListContainer}>
       <ThemedView
