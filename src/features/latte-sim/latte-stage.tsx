@@ -1,12 +1,13 @@
 import {
   AlphaType,
+  BlurMask,
   Canvas,
   Circle,
   ColorType,
-  FilterMode,
+  Fill,
   Group,
-  Image,
-  MipmapMode,
+  ImageShader,
+  Shader,
   Skia,
   type SkImage,
 } from '@shopify/react-native-skia';
@@ -16,7 +17,9 @@ import { type LayoutChangeEvent, Platform, StyleSheet, View } from 'react-native
 import { GestureDetector, usePanGesture } from 'react-native-gesture-handler';
 import { useDerivedValue, useSharedValue } from 'react-native-reanimated';
 
-import { createCup, DEFAULT_CUP, fillLevel, isFull, paint, pour, settle } from './core/pour';
+import { createCup, DEFAULT_CUP, fillLevel, isFull, pack, pour, settle } from './core/pour';
+import { StonewareCup } from './stoneware-cup';
+import { surfaceShader } from './surface-shader';
 
 export interface LatteInputs {
   /** Pitcher height 0 (low) – 1 (high). */
@@ -29,7 +32,7 @@ export interface LatteInputs {
 
 export interface LatteStats {
   fps: number;
-  /** Average simulation + paint time per frame, ms. */
+  /** Average simulation + pack time per frame, ms. */
   simMs: number;
   fill: number;
   full: boolean;
@@ -43,10 +46,11 @@ export interface LatteStageProps {
   onStats: (stats: LatteStats) => void;
 }
 
-const N = DEFAULT_CUP.gridSize;
+/** Dye-grid size: the field image handed to the surface shader. */
+const M = DEFAULT_CUP.gridSize * DEFAULT_CUP.dyeScale;
 const IMAGE_INFO = {
-  width: N,
-  height: N,
+  width: M,
+  height: M,
   alphaType: AlphaType.Opaque,
   colorType: ColorType.RGBA_8888,
 };
@@ -59,15 +63,21 @@ export default function LatteStage({ inputs, resetToken, onStats }: LatteStagePr
   const [size, setSize] = useState({ width: 0, height: 0 });
   const cx = size.width / 2;
   const cy = size.height / 2;
-  const rim = Math.max(Math.min(size.width, size.height) / 2 - 8, 0);
+  // Outer lip; leave room for the table shadow (offset ~0.08 r, blur ~0.07 r).
+  const rim = Math.max(Math.min(size.width, size.height) / 2 / 1.2, 0);
+  const wallR = rim * 0.9;
 
   const cupRef = useRef(createCup());
-  const pixels = useRef(new Uint8Array(N * N * 4));
+  const pixels = useRef(new Uint8Array(M * M * 4));
   const recent = useRef<SkImage[]>([]);
   const touch = useRef({ active: false, x: 0.5, y: 0.5, vx: 0, vy: 0 });
   const geom = useRef({ cx: 0, cy: 0, r: 0 });
 
-  const image = useSharedValue<SkImage | null>(null);
+  // Start from an empty field so the shader always has an image to sample.
+  const [blank] = useState(() =>
+    Skia.Image.MakeImage(IMAGE_INFO, Skia.Data.fromBytes(new Uint8Array(M * M * 4).fill(255)), M * 4),
+  );
+  const image = useSharedValue<SkImage | null>(blank);
   const surfaceR = useSharedValue(0);
   const center = useSharedValue({ x: 0, y: 0 });
   const pitcher = useSharedValue({ x: 0, y: 0, on: 0 });
@@ -82,15 +92,15 @@ export default function LatteStage({ inputs, resetToken, onStats }: LatteStagePr
   }, [resetToken]);
 
   // Keep the latest layout and callback for the loop without restarting it.
-  const rimRef = useRef(rim);
+  const wallRef = useRef(wallR);
   const onStatsRef = useRef(onStats);
   useEffect(() => {
-    rimRef.current = rim;
+    wallRef.current = wallR;
     geom.current.cx = cx;
     geom.current.cy = cy;
     onStatsRef.current = onStats;
     center.value = { x: cx, y: cy };
-  }, [rim, cx, cy, onStats, center]);
+  }, [wallR, cx, cy, onStats, center]);
 
   // Simulation loop.
   useEffect(() => {
@@ -112,18 +122,18 @@ export default function LatteStage({ inputs, resetToken, onStats }: LatteStagePr
         pour(cup, { x: t.x, y: t.y, height: inp.height, flow: inp.flow, vx: t.vx, vy: t.vy }, dt);
       }
       settle(cup, dt, inp.gravity);
-      paint(cup, pixels.current);
-      const img = Skia.Image.MakeImage(IMAGE_INFO, Skia.Data.fromBytes(pixels.current), N * 4);
+      pack(cup, pixels.current);
+      const img = Skia.Image.MakeImage(IMAGE_INFO, Skia.Data.fromBytes(pixels.current), M * 4);
       if (img) {
         image.value = img;
         // Free images the UI thread can no longer be drawing.
         recent.current.push(img);
         while (recent.current.length > 3) recent.current.shift()?.dispose?.();
       }
-      // The surface rises toward the rim as the cup fills.
+      // The surface rises up the wall as the cup fills.
       const fill = fillLevel(cup);
       const g = geom.current;
-      g.r = g.cx > 0 ? rimRef.current * (0.72 + 0.28 * fill) : 0;
+      g.r = g.cx > 0 ? wallRef.current * (0.8 + 0.2 * fill) : 0;
       surfaceR.value = g.r;
 
       simTotal += performance.now() - t0;
@@ -188,39 +198,49 @@ export default function LatteStage({ inputs, resetToken, onStats }: LatteStagePr
     const c = center.value;
     return Skia.RRectXY(Skia.XYWHRect(c.x - r, c.y - r, 2 * r, 2 * r), r, r);
   });
-  const imgX = useDerivedValue(() => center.value.x - surfaceR.value);
-  const imgY = useDerivedValue(() => center.value.y - surfaceR.value);
-  const imgSize = useDerivedValue(() => 2 * surfaceR.value);
+  const fieldRect = useDerivedValue(() => {
+    const r = surfaceR.value;
+    const c = center.value;
+    return Skia.XYWHRect(c.x - r, c.y - r, 2 * r, 2 * r);
+  });
+  const uniforms = useDerivedValue(() => ({
+    center: [center.value.x, center.value.y],
+    radius: Math.max(surfaceR.value, 1),
+    seed: 3.7,
+  }));
   const pitcherX = useDerivedValue(() => pitcher.value.x);
   const pitcherY = useDerivedValue(() => pitcher.value.y);
-  const pitcherOpacity = useDerivedValue(() => pitcher.value.on * 0.6);
+  const streamOpacity = useDerivedValue(() => pitcher.value.on * 0.95);
+  const rippleOpacity = useDerivedValue(() => pitcher.value.on * 0.35);
+  const streamR = Math.max(wallR * 0.045, 4);
 
   return (
     <GestureDetector gesture={pan}>
       <View style={styles.root} onLayout={onLayout}>
         <Canvas style={styles.root}>
-          {/* Cup: rim, inner wall, then the liquid surface. */}
-          <Circle cx={cx} cy={cy} r={rim} color="#FBF8F3" />
-          <Circle cx={cx} cy={cy} r={rim} color="#D9D2C7" style="stroke" strokeWidth={2} />
-          <Circle cx={cx} cy={cy} r={rim * 0.97} color="#ECE6DC" />
+          <StonewareCup cx={cx} cy={cy} r={rim} wallR={wallR} />
           <Group clip={surfaceClip}>
-            <Image
-              image={image}
-              x={imgX}
-              y={imgY}
-              width={imgSize}
-              height={imgSize}
-              fit="fill"
-              sampling={{ filter: FilterMode.Linear, mipmap: MipmapMode.None }}
-            />
+            <Fill>
+              <Shader source={surfaceShader} uniforms={uniforms}>
+                <ImageShader image={image} fit="fill" rect={fieldRect} sampling={MITCHELL} />
+              </Shader>
+            </Fill>
           </Group>
-          <Circle cx={cx} cy={cy} r={surfaceR} color="rgba(60,35,20,0.25)" style="stroke" strokeWidth={2} />
-          <Circle cx={pitcherX} cy={pitcherY} r={14} color="#FFFFFF" opacity={pitcherOpacity} />
+          {/* The milk stream landing: a soft ring where it breaks the surface, and the stream itself. */}
+          <Circle cx={pitcherX} cy={pitcherY} r={streamR * 1.9} color="#FFF8EE" opacity={rippleOpacity} style="stroke" strokeWidth={1.5}>
+            <BlurMask blur={1.5} style="normal" />
+          </Circle>
+          <Circle cx={pitcherX} cy={pitcherY} r={streamR} color="#FFFDF8" opacity={streamOpacity}>
+            <BlurMask blur={2} style="solid" />
+          </Circle>
         </Canvas>
       </View>
     </GestureDetector>
   );
 }
+
+/** Mitchell cubic: smooth contours from the coarse field without ringing. */
+const MITCHELL = { B: 1 / 3, C: 1 / 3 };
 
 const styles = StyleSheet.create({
   root: { flex: 1 },

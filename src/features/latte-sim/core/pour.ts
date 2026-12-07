@@ -7,8 +7,10 @@
 import { addSplat, createFluid, step, type FluidState } from './fluid';
 
 export interface CupConfig {
-  /** Grid cells per side. */
+  /** Velocity cells per side. */
   gridSize: number;
+  /** Foam/tint cells per velocity cell, per side (finer lines, same solve cost). */
+  dyeScale: number;
   /** Cup volume in mL (180 for a cappuccino cup, 300 for a latte cup). */
   capacityMl: number;
   /** Espresso already in the cup, mL. */
@@ -19,6 +21,7 @@ export interface CupConfig {
 
 export const DEFAULT_CUP: CupConfig = {
   gridSize: 64,
+  dyeScale: 3,
   capacityMl: 300,
   espressoMl: 40,
   maxFlowMlPerS: 45,
@@ -42,12 +45,20 @@ export interface Cup {
   fluid: FluidState;
   /** mL of liquid in the cup. */
   volumeMl: number;
-  /** How far the crema has been lightened by sunk milk, 0–1. */
+  /** How far the whole cup has been lightened by sunk milk, 0–1 (local browning is in `fluid.tint`). */
   tint: number;
+  /** Recent average pitcher velocity, cup-widths/s: what the surface has settled into. */
+  pitcherAvg: { x: number; y: number };
 }
 
 export function createCup(config: CupConfig = DEFAULT_CUP): Cup {
-  return { config, fluid: createFluid(config.gridSize), volumeMl: config.espressoMl, tint: 0 };
+  return {
+    config,
+    fluid: createFluid(config.gridSize, config.dyeScale),
+    volumeMl: config.espressoMl,
+    tint: 0,
+    pitcherAvg: { x: 0, y: 0 },
+  };
 }
 
 export function isFull(cup: Cup): boolean {
@@ -72,40 +83,66 @@ export function floatShare(height: number): number {
 }
 
 /**
- * Foam cell-units added per mL that floats. High enough that a low pour moving
- * at about one cup-width per second lays a solid white line. Tuned by feel.
+ * Surface area each mL pushes outward, as a fraction of the grid square. A
+ * whole cup poured low would cover most of the surface. Tuned by feel.
  */
-const FOAM_PER_ML = 10;
+const SPREAD_PER_ML = 0.0024;
+/** Foam thickness laid down where floating milk spreads (≥1 paints solid white). */
+const FOAM_THICKNESS = 1.1;
+/** Sinking milk still lifts the surface a little where the stream goes in. */
+const SINK_PUSH = 0.3;
+/** Local browning per mL that sinks, at the stream centre. */
+const TINT_LOCAL_PER_ML = 0.02;
+/** Whole-cup browning per mL that sinks. */
+const TINT_PER_ML = 1 / 400;
 /**
- * Share of the pitcher's sideways speed the stream passes to the surface. A
- * moving stream mostly just moves where it lands; it barely drags the coffee.
+ * How the moving stream drags the surface. A steady move barely does: the
+ * surface settles into it within a fraction of a second, so the line stays
+ * where it lands (BASE_DRAG). A change of direction, as in a wiggle, sloshes
+ * the surface around the stream (WIGGLE_DRAG on the part of the motion newer
+ * than SETTLE_S), over a wake wider than the stream. Tuned by feel.
  */
-const STREAM_DRAG = 0.15;
-/** Tint gained per mL that sinks. */
-const TINT_PER_ML = 1 / 160;
+const BASE_DRAG = 0.15;
+const WIGGLE_DRAG = 0.8;
+const SETTLE_S = 0.06;
+const WAKE = 2.5;
 
 /** Pour for `dt` seconds. Returns the mL actually poured (0 when full). */
 export function pour(cup: Cup, input: PourInput, dt: number): number {
   const room = cup.config.capacityMl - cup.volumeMl;
-  if (room <= 0 || input.flow <= 0) return 0;
+  if (room <= 0 || input.flow <= 0 || dt <= 0) return 0;
   const ml = Math.min(input.flow * cup.config.maxFlowMlPerS * dt, room);
   cup.volumeMl += ml;
 
-  const floatMl = ml * floatShare(input.height);
+  const float = floatShare(input.height);
+  const floatMl = ml * float;
   const sinkMl = ml - floatMl;
   cup.tint = Math.min(cup.tint + sinkMl * TINT_PER_ML, 1);
 
-  // Stream width grows with flow; a falling stream pushes harder from higher up.
-  const radius = 0.025 + 0.03 * input.flow;
-  const push = 0.4 + 1.2 * input.height;
+  const n = cup.config.gridSize;
+  // Stream width grows with flow; a falling stream jitters more from higher up.
+  const radius = 0.022 + 0.022 * input.flow;
+  const jitter = (0.4 + 1.2 * input.height) * 0.2;
+  const avg = cup.pitcherAvg;
+  const settle = 1 - Math.exp(-dt / SETTLE_S);
+  avg.x += (input.vx - avg.x) * settle;
+  avg.y += (input.vy - avg.y) * settle;
+  const dragX = input.vx * BASE_DRAG + (input.vx - avg.x) * WIGGLE_DRAG;
+  const dragY = input.vy * BASE_DRAG + (input.vy - avg.y) * WIGGLE_DRAG;
   addSplat(cup.fluid, {
     x: input.x,
     y: input.y,
     radius,
-    amount: floatMl * FOAM_PER_ML,
-    vx: input.vx * STREAM_DRAG + (Math.random() - 0.5) * push * 0.2,
-    vy: input.vy * STREAM_DRAG + (Math.random() - 0.5) * push * 0.2,
+    amount: floatMl * SPREAD_PER_ML * n * n * FOAM_THICKNESS,
+    spread: (ml / dt) * SPREAD_PER_ML * (SINK_PUSH + (1 - SINK_PUSH) * float),
+    vx: dragX + (Math.random() - 0.5) * jitter,
+    vy: dragY + (Math.random() - 0.5) * jitter,
+    wake: WAKE,
   });
+  if (sinkMl > 0) {
+    // Milk diving under the crema browns it around the stream, wider than the stream.
+    addSplat(cup.fluid, { x: input.x, y: input.y, radius: radius * 2.5, amount: 0, tint: sinkMl * TINT_LOCAL_PER_ML });
+  }
   return ml;
 }
 
@@ -119,30 +156,24 @@ export function settle(cup: Cup, dt: number, gravity: { x: number; y: number }):
 
 // --- Rendering -----------------------------------------------------------
 
-const CREMA = [122, 74, 38] as const;
-const MILKY = [196, 152, 104] as const;
-const FOAM = [252, 247, 238] as const;
-
 /**
- * Paint the surface into an RGBA buffer of gridSize² pixels (row-major,
- * y down). Foam over crema, crema lightened by `tint`.
+ * Pack the surface for the renderer: an RGBA buffer of dye-grid pixels
+ * (row-major, y down). R = foam (saturates at 1), G = milkiness of the crema
+ * (local + whole cup), B unused, A = 255.
  */
-export function paint(cup: Cup, out: Uint8Array): void {
-  const { n, foam } = cup.fluid;
-  if (out.length < n * n * 4) throw new Error('paint buffer too small');
-  const t = cup.tint;
-  const base0 = CREMA[0] + (MILKY[0] - CREMA[0]) * t;
-  const base1 = CREMA[1] + (MILKY[1] - CREMA[1]) * t;
-  const base2 = CREMA[2] + (MILKY[2] - CREMA[2]) * t;
+export function pack(cup: Cup, out: Uint8Array): void {
+  const { m, foam, tint } = cup.fluid;
+  if (out.length < m * m * 4) throw new Error('pack buffer too small');
+  const base = cup.tint;
   let o = 0;
-  for (let j = 1; j <= n; j++) {
-    for (let i = 1; i <= n; i++) {
-      const d = foam[i + (n + 2) * j];
-      // Soft edge: thin foam reads as a pale haze, ≥1 is solid white.
-      const a = d <= 0 ? 0 : d >= 1 ? 1 : d * d * (3 - 2 * d);
-      out[o++] = base0 + (FOAM[0] - base0) * a;
-      out[o++] = base1 + (FOAM[1] - base1) * a;
-      out[o++] = base2 + (FOAM[2] - base2) * a;
+  for (let j = 1; j <= m; j++) {
+    for (let i = 1; i <= m; i++) {
+      const k = i + (m + 2) * j;
+      const f = foam[k];
+      const t = base + (1 - base) * tint[k];
+      out[o++] = f <= 0 ? 0 : f >= 1 ? 255 : f * 255;
+      out[o++] = t >= 1 ? 255 : t * 255;
+      out[o++] = 0;
       out[o++] = 255;
     }
   }

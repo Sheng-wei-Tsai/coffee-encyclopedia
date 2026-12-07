@@ -20,7 +20,7 @@ Solo, part-time estimate: ~5–6 months to launch. Each gate must pass before th
 - [x] Unit tests: foam mass conserved; tilt moves surface toward the low side.
 - [ ] Spike `expo-gl` version of the same solver; measure fps on a mid-range Android device.
 - [x] Ancient-map prototype: SVG map in Skia, pinch/pan, timeline scrubber draws one route (Ethiopia → Yemen → Istanbul). Done: `src/features/map/`, data in `data/coffee-routes.json` (draft, needs review); coastlines are rough placeholders until the illustrated map.
-- [ ] Try competitors (PourLatte, latte.wxa.net.cn, The Espresso) and write notes in `docs/competitors.md`.
+- [ ] Try competitors (PourLatte, latte.wxa.net.cn, The Espresso) and write notes in `docs/competitors.md`. PourLatte done.
 - [ ] Write first origin card (Ethiopia) as the content template.
 
 ## Open decisions (Henry)

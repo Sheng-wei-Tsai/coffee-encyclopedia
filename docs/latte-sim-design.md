@@ -4,10 +4,13 @@
 
 The cup surface is a 2D velocity field plus a foam-density texture (white) over crema (caramel brown). Each frame:
 
-1. **Inject** — add downward inflow velocity and foam at the finger position.
-2. **Advect** — foam is carried by the velocity field (this is the "push" that makes patterns).
-3. **External force** — device tilt becomes a gravity component; liquid drifts to the low side.
-4. **Project + viscosity** — keep the flow incompressible so patterns "grow" (Stable Fluids, Jos Stam).
+1. **Inject** — at the finger: foam (low pour) or local browning (high pour), and a *volume source*: milk arriving at the surface pushes the coffee outward from the stream. The stream's wake steers the surface toward the pitcher's motion, mostly the wiggle part (high-passed), so straight lines stay put and wiggles slosh.
+2. **Project** — Stable Fluids (Jos Stam) projection that keeps the pour's divergence; it is balanced by a sink along the cup wall, where pushed surface dives down. That is what grows a blob into a heart and carries earlier patterns toward the rim. Pressure is warm-started from the previous frame.
+3. **Advect** — foam and browning live on a grid 3× finer than the velocity (192² vs 64²) for sharp lines. Foam is a layer: it thins where the push spreads it (continuity) and its total is conserved.
+4. **External force** — device tilt becomes a gravity component; foamy surface drifts to the low side. Surface friction damps motion once the stream moves on.
+5. **Render** — an SkSL shader thresholds the foam per pixel (crisp edge, soft emboss), adds mottled crema, caramel browning, a milky halo at foam edges and the meniscus.
+
+Known limit of the 64² CPU prototype: rosetta leaves (brown lines ~0.01 cup wide) need finer shear than the velocity grid can carry. Expected to come with the GLSL version.
 
 ## Input mapping
 
