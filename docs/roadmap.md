@@ -12,12 +12,12 @@ Solo, part-time estimate: ~5–6 months to launch. Each gate must pass before th
 
 ## Phase 0 task list
 
-- [ ] Scaffold app: `npx create-expo-app@latest app` (TypeScript, Expo Router) — or at repo root; keep `data/` and `docs/` as is.
-- [ ] Install Skia, Reanimated, Gesture Handler, expo-sensors, expo-haptics, expo-gl.
-- [ ] `src/features/latte-sim/core/`: pure-TS grid fluid solver (advect → external force → project), 64×64 to 128×128.
+- [x] Scaffold app: `npx create-expo-app@latest app` (TypeScript, Expo Router) — or at repo root; keep `data/` and `docs/` as is. Done at repo root (Expo SDK 58, five placeholder tabs).
+- [x] Install Skia, Reanimated, Gesture Handler, expo-sensors, expo-haptics, expo-gl.
+- [x] `src/features/latte-sim/core/`: pure-TS grid fluid solver (advect → external force → project), 64×64 to 128×128.
 - [ ] Render dye (foam) over crema with Skia; finger = injection point; slider = pitcher height; slider = flow.
 - [ ] DeviceMotion tilt → gravity vector (low-pass filter, calibrate zero on entry).
-- [ ] Unit tests: foam mass conserved; tilt moves surface toward the low side.
+- [x] Unit tests: foam mass conserved; tilt moves surface toward the low side.
 - [ ] Spike `expo-gl` version of the same solver; measure fps on a mid-range Android device.
 - [ ] Ancient-map prototype: SVG map in Skia, pinch/pan, timeline scrubber draws one route (Ethiopia → Yemen → Istanbul).
 - [ ] Try competitors (PourLatte, latte.wxa.net.cn, The Espresso) and write notes in `docs/competitors.md`.

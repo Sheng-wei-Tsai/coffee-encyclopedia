@@ -13,12 +13,12 @@ A playable coffee encyclopedia: ancient-map origins, world drinks, 26 brewing me
 
 ## 第一次設定 / First-time setup
 
-```bash
-# 1. 建立 GitHub private repo 並推上去（需要已登入 gh）
-gh repo create coffee-encyclopedia --private --source=. --push
+Node ≥ 22.13（專案用 `mise.toml` 釘 Node 24 LTS）。
 
-# 2. 在 Claude Code 開這個資料夾，第一個任務：
-#    「依 CLAUDE.md 與 docs/roadmap.md 的 Phase 0，用 create-expo-app 建立 App 骨架」
+```bash
+npm ci
+npx expo start      # 按 w 開網頁版，或用 Expo Go 掃 QR code
+npm test            # 拉花流體核心單元測試
 ```
 
 ## 狀態 / Status

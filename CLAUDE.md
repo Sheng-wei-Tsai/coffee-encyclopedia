@@ -2,6 +2,8 @@
 
 Context for Claude Code working in this repo. Read this first, then `docs/roadmap.md`.
 
+@AGENTS.md
+
 ## What this is
 
 A playable coffee encyclopedia for global users (English + Traditional Chinese at launch):
@@ -29,6 +31,16 @@ Henry — working barista in Brisbane, MSc CS (QUT). Built ClipFluent with the s
 - Local data: `expo-sqlite` (+ FTS5 for search), content bundled offline-first.
 - Content: Markdown/JSON in git (`data/`); a headless CMS only later.
 - Later: Supabase or Neon + Prisma, RevenueCat, PostHog, Sentry, i18next.
+
+## Commands
+
+Node ≥ 22.13 (Expo SDK 58); `mise.toml` pins Node 24 LTS for this repo.
+
+- `npm ci` — install.
+- `npx expo start` — dev server (`w` for web, Expo Go / dev build for devices).
+- `npm test` — Jest (`jest-expo` preset); sim-core tests live in `src/features/latte-sim/core/__tests__/`.
+- `npm run typecheck` and `npx expo lint`.
+- `npx expo install <pkg>` to add dependencies (SDK-compatible versions), `npx expo-doctor` to check.
 
 ## Conventions
 
