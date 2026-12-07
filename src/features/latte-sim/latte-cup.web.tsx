@@ -2,9 +2,9 @@ import { WithSkiaWeb } from '@shopify/react-native-skia/lib/module/web';
 import { useSyncExternalStore } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import type { LatteStageProps } from './latte-stage';
+import type { LatteStageProps } from './latte-types';
 
-export type { LatteInputs, LatteStageProps, LatteStats } from './latte-stage';
+export type { LatteInputs, LatteStageProps, LatteStats } from './latte-types';
 
 const noopSubscribe = () => () => {};
 
@@ -25,7 +25,7 @@ export function LatteCup(props: LatteStageProps) {
   return (
     <WithSkiaWeb
       opts={{ locateFile: (file: string) => `/${file}` }}
-      getComponent={() => import('./latte-stage')}
+      getComponent={() => import('./latte-stage-auto')}
       componentProps={props}
       fallback={fallback}
     />

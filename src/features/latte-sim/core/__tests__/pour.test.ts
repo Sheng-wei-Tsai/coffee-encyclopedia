@@ -1,7 +1,21 @@
 import { describe, expect, it } from '@jest/globals';
 
 import { foamAt, totalFoam } from '../fluid';
-import { createCup, fillLevel, floatShare, isFull, pack, pour, settle, type Cup, type PourInput } from '../pour';
+import {
+  CPU_DRAG,
+  createCup,
+  createPourState,
+  fillLevel,
+  floatShare,
+  GPU_DRAG,
+  isFull,
+  pack,
+  planPour,
+  pour,
+  settle,
+  type Cup,
+  type PourInput,
+} from '../pour';
 
 const DT = 1 / 60;
 const centre = (height: number, flow = 1): PourInput => ({ x: 0.5, y: 0.5, height, flow, vx: 0, vy: 0 });
@@ -133,5 +147,36 @@ describe('pack', () => {
   it('rejects a short buffer', () => {
     const cup = createCup(small);
     expect(() => pack(cup, new Uint8Array(10))).toThrow();
+  });
+});
+
+describe('planPour (shared by both solvers)', () => {
+  const input: PourInput = { x: 0.4, y: 0.6, height: 0.1, flow: 0.6, vx: 1, vy: 0 };
+
+  it('accounts volume once and describes the stream in cup units', () => {
+    const state = createPourState();
+    const plan = planPour(state, input, 1 / 60)!;
+    expect(state.volumeMl).toBeCloseTo(40 + 0.6 * 45 / 60);
+    expect(plan.splat.x).toBe(0.4);
+    expect(plan.splat.y).toBe(0.6);
+    expect(plan.splat.foam).toBeGreaterThan(0);
+    expect(plan.splat.spread).toBeGreaterThan(0);
+  });
+
+  it('drags the surface harder on the fine GPU grid than on the CPU grid', () => {
+    const vx = (drag: typeof CPU_DRAG) => {
+      const state = createPourState();
+      // A sudden sideways move: the wiggle part of the motion.
+      let v = 0;
+      for (let i = 0; i < 3; i++) v = planPour(state, input, 1 / 60, drag)!.splat.vx;
+      return v;
+    };
+    expect(vx(GPU_DRAG)).toBeGreaterThan(vx(CPU_DRAG));
+  });
+
+  it('pours nothing into a full cup', () => {
+    const state = createPourState();
+    state.volumeMl = state.config.capacityMl;
+    expect(planPour(state, input, 1 / 60)).toBeNull();
   });
 });

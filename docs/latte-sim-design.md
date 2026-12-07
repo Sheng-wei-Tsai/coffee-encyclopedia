@@ -10,7 +10,12 @@ The cup surface is a 2D velocity field plus a foam-density texture (white) over 
 4. **External force** — device tilt becomes a gravity component; foamy surface drifts to the low side. Surface friction damps motion once the stream moves on.
 5. **Render** — an SkSL shader thresholds the foam per pixel (crisp edge, soft emboss), adds mottled crema, caramel browning, a milky halo at foam edges and the meniscus.
 
-Known limit of the 64² CPU prototype: rosetta leaves (brown lines ~0.01 cup wide) need finer shear than the velocity grid can carry. Expected to come with the GLSL version.
+Two solvers share this model and the pour logic (`core/pour.ts` → `planPour`):
+
+- **GPU** (`gpu/gl-fluid.ts`, default): GLSL ES 3.00 on WebGL2 half-float textures via `expo-gl`; 192² velocity / 768² foam on web, 160² / 512² on phones; 24 warm-started Jacobi iterations; the wall sink and the pour source are evaluated analytically in the shaders. The liquid is drawn by GL under a Skia overlay that paints the page and the cup everywhere except the liquid (`invertClip`). The fine grid keeps sharp folds, so it uses a stronger wiggle drag (`GPU_DRAG`): wiggling while moving back now feathers into rosetta-like serrations. Vorticity confinement is wired but off (it made line edges hairy).
+- **CPU** (`core/fluid.ts`, fallback when the device cannot render to half-float textures): 64² velocity, 192² foam. At this resolution rosetta folds smear, so it drags gently (`CPU_DRAG`).
+
+Still open: distinct brown gaps between rosetta leaves (the feathering shows, separated leaves do not yet), and fps on a real mid-range Android phone.
 
 ## Input mapping
 

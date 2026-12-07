@@ -40,33 +40,36 @@ export interface PourInput {
   vy: number;
 }
 
-export interface Cup {
+/** Everything about a pour except the liquid simulation, shared by the CPU and GPU solvers. */
+export interface PourState {
   readonly config: CupConfig;
-  fluid: FluidState;
   /** mL of liquid in the cup. */
   volumeMl: number;
-  /** How far the whole cup has been lightened by sunk milk, 0–1 (local browning is in `fluid.tint`). */
+  /** How far the whole cup has been lightened by sunk milk, 0–1 (local browning lives in the solver). */
   tint: number;
   /** Recent average pitcher velocity, cup-widths/s: what the surface has settled into. */
   pitcherAvg: { x: number; y: number };
 }
 
-export function createCup(config: CupConfig = DEFAULT_CUP): Cup {
-  return {
-    config,
-    fluid: createFluid(config.gridSize, config.dyeScale),
-    volumeMl: config.espressoMl,
-    tint: 0,
-    pitcherAvg: { x: 0, y: 0 },
-  };
+/** A pour state plus the CPU solver. */
+export interface Cup extends PourState {
+  fluid: FluidState;
 }
 
-export function isFull(cup: Cup): boolean {
+export function createPourState(config: CupConfig = DEFAULT_CUP): PourState {
+  return { config, volumeMl: config.espressoMl, tint: 0, pitcherAvg: { x: 0, y: 0 } };
+}
+
+export function createCup(config: CupConfig = DEFAULT_CUP): Cup {
+  return { ...createPourState(config), fluid: createFluid(config.gridSize, config.dyeScale) };
+}
+
+export function isFull(cup: PourState): boolean {
   return cup.volumeMl >= cup.config.capacityMl;
 }
 
 /** 0 when only espresso is in, 1 when full. Drives the rising surface. */
-export function fillLevel(cup: Cup): number {
+export function fillLevel(cup: PourState): number {
   const { espressoMl, capacityMl } = cup.config;
   return Math.min(Math.max((cup.volumeMl - espressoMl) / (capacityMl - espressoMl), 0), 1);
 }
@@ -98,56 +101,114 @@ const TINT_PER_ML = 1 / 400;
 /**
  * How the moving stream drags the surface. A steady move barely does: the
  * surface settles into it within a fraction of a second, so the line stays
- * where it lands (BASE_DRAG). A change of direction, as in a wiggle, sloshes
- * the surface around the stream (WIGGLE_DRAG on the part of the motion newer
- * than SETTLE_S), over a wake wider than the stream. Tuned by feel.
+ * where it lands (`baseDrag`). A change of direction, as in a wiggle, sloshes
+ * the surface around the stream (`wiggleDrag` on the part of the motion newer
+ * than SETTLE_S), over a wake `wake` times wider than the stream.
+ *
+ * Tuned by feel per solver: the fine GPU grid keeps sharp folds under a strong
+ * drag (rosetta feathering), while the coarse CPU grid smears them, so it drags gently.
  */
-const BASE_DRAG = 0.15;
-const WIGGLE_DRAG = 0.8;
+export interface StreamDrag {
+  baseDrag: number;
+  wiggleDrag: number;
+  wake: number;
+}
+export const CPU_DRAG: StreamDrag = { baseDrag: 0.15, wiggleDrag: 0.8, wake: 2.5 };
+export const GPU_DRAG: StreamDrag = { baseDrag: 0.4, wiggleDrag: 2.5, wake: 1.5 };
 const SETTLE_S = 0.06;
-const WAKE = 2.5;
 
-/** Pour for `dt` seconds. Returns the mL actually poured (0 when full). */
-export function pour(cup: Cup, input: PourInput, dt: number): number {
-  const room = cup.config.capacityMl - cup.volumeMl;
-  if (room <= 0 || input.flow <= 0 || dt <= 0) return 0;
-  const ml = Math.min(input.flow * cup.config.maxFlowMlPerS * dt, room);
-  cup.volumeMl += ml;
+/**
+ * One step of the stream hitting the surface, in solver-independent units
+ * (normalised cup coordinates, cup-widths, areas as fractions of the unit square).
+ */
+export interface StreamSplat {
+  x: number;
+  y: number;
+  /** Stream radius, cup widths. */
+  radius: number;
+  /** How much wider than the stream its wake moves the surface. */
+  wake: number;
+  /** Velocity the surface under the wake is steered toward, cup-widths/s. */
+  vx: number;
+  vy: number;
+  /** Area pushed outward from the stream, per second. */
+  spread: number;
+  /** Foam added this step: area × thickness. */
+  foam: number;
+  /** Browning added this step at the centre of `tintRadius` (0–1). */
+  tint: number;
+  tintRadius: number;
+}
+
+/**
+ * Work out what `dt` seconds of pouring does, and account for it (volume,
+ * whole-cup tint, the pitcher's recent motion). Returns null when nothing pours.
+ */
+export function planPour(
+  state: PourState,
+  input: PourInput,
+  dt: number,
+  drag: StreamDrag = CPU_DRAG,
+): { ml: number; splat: StreamSplat } | null {
+  const room = state.config.capacityMl - state.volumeMl;
+  if (room <= 0 || input.flow <= 0 || dt <= 0) return null;
+  const ml = Math.min(input.flow * state.config.maxFlowMlPerS * dt, room);
+  state.volumeMl += ml;
 
   const float = floatShare(input.height);
   const floatMl = ml * float;
   const sinkMl = ml - floatMl;
-  cup.tint = Math.min(cup.tint + sinkMl * TINT_PER_ML, 1);
+  state.tint = Math.min(state.tint + sinkMl * TINT_PER_ML, 1);
 
-  const n = cup.config.gridSize;
   // Stream width grows with flow; a falling stream jitters more from higher up.
   const radius = 0.022 + 0.022 * input.flow;
   const jitter = (0.4 + 1.2 * input.height) * 0.2;
-  const avg = cup.pitcherAvg;
+  const avg = state.pitcherAvg;
   const settle = 1 - Math.exp(-dt / SETTLE_S);
   avg.x += (input.vx - avg.x) * settle;
   avg.y += (input.vy - avg.y) * settle;
-  const dragX = input.vx * BASE_DRAG + (input.vx - avg.x) * WIGGLE_DRAG;
-  const dragY = input.vy * BASE_DRAG + (input.vy - avg.y) * WIGGLE_DRAG;
+  return {
+    ml,
+    splat: {
+      x: input.x,
+      y: input.y,
+      radius,
+      wake: drag.wake,
+      vx: input.vx * drag.baseDrag + (input.vx - avg.x) * drag.wiggleDrag + (Math.random() - 0.5) * jitter,
+      vy: input.vy * drag.baseDrag + (input.vy - avg.y) * drag.wiggleDrag + (Math.random() - 0.5) * jitter,
+      spread: (ml / dt) * SPREAD_PER_ML * (SINK_PUSH + (1 - SINK_PUSH) * float),
+      foam: floatMl * SPREAD_PER_ML * FOAM_THICKNESS,
+      // Milk diving under the crema browns it around the stream, wider than the stream.
+      tint: sinkMl * TINT_LOCAL_PER_ML,
+      tintRadius: radius * 2.5,
+    },
+  };
+}
+
+/** Pour for `dt` seconds on the CPU solver. Returns the mL actually poured (0 when full). */
+export function pour(cup: Cup, input: PourInput, dt: number): number {
+  const plan = planPour(cup, input, dt);
+  if (!plan) return 0;
+  const { splat } = plan;
+  const n = cup.config.gridSize;
   addSplat(cup.fluid, {
-    x: input.x,
-    y: input.y,
-    radius,
-    amount: floatMl * SPREAD_PER_ML * n * n * FOAM_THICKNESS,
-    spread: (ml / dt) * SPREAD_PER_ML * (SINK_PUSH + (1 - SINK_PUSH) * float),
-    vx: dragX + (Math.random() - 0.5) * jitter,
-    vy: dragY + (Math.random() - 0.5) * jitter,
-    wake: WAKE,
+    x: splat.x,
+    y: splat.y,
+    radius: splat.radius,
+    amount: splat.foam * n * n,
+    spread: splat.spread,
+    vx: splat.vx,
+    vy: splat.vy,
+    wake: splat.wake,
   });
-  if (sinkMl > 0) {
-    // Milk diving under the crema browns it around the stream, wider than the stream.
-    addSplat(cup.fluid, { x: input.x, y: input.y, radius: radius * 2.5, amount: 0, tint: sinkMl * TINT_LOCAL_PER_ML });
+  if (splat.tint > 0) {
+    addSplat(cup.fluid, { x: splat.x, y: splat.y, radius: splat.tintRadius, amount: 0, tint: splat.tint });
   }
-  return ml;
+  return plan.ml;
 }
 
 /** Surface friction, 1/s: a pushed surface coasts for roughly 1/SURFACE_DAMPING s. Tuned by feel. */
-const SURFACE_DAMPING = 4;
+export const SURFACE_DAMPING = 4;
 
 /** Advance the liquid. `gravity` is the cup tilt in the surface plane. */
 export function settle(cup: Cup, dt: number, gravity: { x: number; y: number }): void {

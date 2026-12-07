@@ -132,8 +132,8 @@ export function createFluid(n: number, dyeScale = 1): FluidState {
 
 const ix = (n: number, i: number, j: number) => i + (n + 2) * j;
 
-/** Radius (cup widths from the centre) where the wall sink starts. */
-const RIM_SINK_FROM = 0.38;
+/** Radius (cup widths from the centre) where the wall sink starts; weight grows as t² to the wall. */
+export const RIM_SINK_FROM = 0.38;
 
 /** Sum of foam, in velocity-cell units (independent of dye resolution). */
 export function totalFoam(s: FluidState): number {

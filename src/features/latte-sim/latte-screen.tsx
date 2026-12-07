@@ -21,7 +21,7 @@ export function LatteScreen() {
   const [flow, setFlow] = useState(0.6);
   const [manualTilt, setManualTilt] = useState({ x: 0, y: 0 });
   const [resetToken, setResetToken] = useState(0);
-  const [stats, setStats] = useState<LatteStats>({ fps: 0, simMs: 0, fill: 0, full: false });
+  const [stats, setStats] = useState<LatteStats>({ fps: 0, simMs: 0, fill: 0, full: false, engine: 'gpu' });
 
   const inputs = useRef<LatteInputs>({ height, flow, gravity: { x: 0, y: 0 } });
   useEffect(() => {
@@ -55,10 +55,10 @@ export function LatteScreen() {
   return (
     <View style={[styles.root, { backgroundColor: theme.background }]}>
       <View style={[styles.stage, Platform.OS === 'web' ? styles.stageWeb : { marginTop: insets.top }]}>
-        <LatteCup inputs={inputs} resetToken={resetToken} onStats={onStats} />
+        <LatteCup inputs={inputs} resetToken={resetToken} onStats={onStats} background={theme.background} />
         <View pointerEvents="none" style={styles.hud}>
           <ThemedText type="small" themeColor="textSecondary">
-            {stats.fps.toFixed(0)} fps · sim {stats.simMs.toFixed(1)} ms · {Math.round(stats.fill * 100)}%
+            {stats.engine.toUpperCase()} · {stats.fps.toFixed(0)} fps · js {stats.simMs.toFixed(1)} ms · {Math.round(stats.fill * 100)}%
             {stats.full ? ' · full' : ''}
           </ThemedText>
         </View>
