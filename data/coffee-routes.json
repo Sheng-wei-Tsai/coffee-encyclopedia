@@ -1,0 +1,80 @@
+{
+  "_meta": {
+    "description": "Places, routes and story events for the ancient map. Coordinates are [lon, lat] in degrees.",
+    "status": "Phase 0 prototype draft: dates, wording and sources need Henry's review before release.",
+    "reviewed_by": null
+  },
+  "places": [
+    { "id": "kaffa", "name": { "en": "Kaffa", "zh_Hant": "咖法" }, "lon": 36.2, "lat": 7.3 },
+    { "id": "mocha", "name": { "en": "Mocha", "zh_Hant": "摩卡港" }, "lon": 43.25, "lat": 13.3 },
+    { "id": "istanbul", "name": { "en": "Istanbul", "zh_Hant": "伊斯坦堡" }, "lon": 28.98, "lat": 41.01 }
+  ],
+  "routes": [
+    {
+      "id": "ethiopia-yemen-istanbul",
+      "name": { "en": "From the highlands to the Ottoman capital", "zh_Hant": "從高原到鄂圖曼首都" },
+      "waypoints": [
+        [36.2, 7.3],
+        [38.8, 9.0],
+        [41.0, 11.0],
+        [42.6, 12.4],
+        [43.25, 13.3],
+        [42.2, 16.8],
+        [39.8, 21.4],
+        [39.6, 24.5],
+        [37.8, 28.5],
+        [36.3, 33.5],
+        [37.2, 36.2],
+        [33.0, 39.0],
+        [28.98, 41.01]
+      ],
+      "stops": [
+        { "placeId": "kaffa", "waypoint": 0 },
+        { "placeId": "mocha", "waypoint": 4 },
+        { "placeId": "istanbul", "waypoint": 12 }
+      ]
+    }
+  ],
+  "events": [
+    {
+      "id": "kaldi-legend",
+      "year": 850,
+      "isLegend": true,
+      "placeId": "kaffa",
+      "title": { "en": "The goatherd's legend", "zh_Hant": "牧羊人的傳說" },
+      "story": {
+        "en": "Legend says a goatherd named Kaldi saw his goats leaping about after eating bright red berries. The tale was written down centuries later, so treat it as folklore rather than history.",
+        "zh_Hant": "傳說牧羊人卡爾迪看見山羊吃了鮮紅的果實後蹦蹦跳跳。這個故事是幾百年後才被寫下來的，比較像民間傳說，而不是史實。"
+      },
+      "sources": [],
+      "reviewed_by": null
+    },
+    {
+      "id": "yemen-sufi",
+      "year": 1450,
+      "isLegend": false,
+      "placeId": "mocha",
+      "title": { "en": "Coffee for night prayers", "zh_Hant": "為夜禱而喝的咖啡" },
+      "story": {
+        "en": "By the mid-1400s, Sufi communities in Yemen drank coffee to stay awake through night devotions. The Red Sea port of Mocha later lent its name to the coffee trade.",
+        "zh_Hant": "到了十五世紀中葉，葉門的蘇菲派信徒會喝咖啡來撐過夜間的修行。紅海邊的摩卡港後來也成了咖啡貿易的代名詞。"
+      },
+      "sources": [],
+      "reviewed_by": null
+    },
+    {
+      "id": "istanbul-coffeehouses",
+      "year": 1554,
+      "isLegend": false,
+      "placeId": "istanbul",
+      "title": { "en": "The first coffeehouses", "zh_Hant": "第一批咖啡館" },
+      "story": {
+        "en": "Istanbul's first coffeehouses are usually dated to the 1550s, opened by merchants from Damascus and Aleppo. They became places to talk, play games and hear poetry.",
+        "zh_Hant": "伊斯坦堡的第一批咖啡館一般認為出現在 1550 年代，由來自大馬士革和阿勒坡的商人開設，很快成為聊天、下棋、聽詩的地方。"
+      },
+      "claim": "Date commonly cited; check against a primary or academic source.",
+      "sources": [],
+      "reviewed_by": null
+    }
+  ]
+}

@@ -48,3 +48,6 @@ example
 .env.*
 !.env.example
 coverage/
+
+# CanvasKit for Skia on web, copied by `npm install` (postinstall)
+public/canvaskit.wasm
