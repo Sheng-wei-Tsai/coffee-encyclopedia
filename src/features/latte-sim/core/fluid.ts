@@ -39,6 +39,11 @@ export interface StepParams {
   gravity?: { x: number; y: number };
   /** How strongly the surface layer slides downhill, in cup-widths/s per unit gravity. */
   surfaceDrift?: number;
+  /**
+   * Surface friction, 1/s: velocity decays by e^(-damping·dt) each step, so
+   * the surface stops soon after the stream moves on. 0 keeps all momentum.
+   */
+  damping?: number;
 }
 
 export interface Splat {
@@ -49,7 +54,7 @@ export interface Splat {
   radius: number;
   /** Total foam added, in cell-units (sum over the grid). */
   amount: number;
-  /** Inflow velocity in cup-widths/s. */
+  /** Inflow velocity in cup-widths/s; the surface under the splat is pulled toward it. */
   vx?: number;
   vy?: number;
 }
@@ -123,8 +128,10 @@ export function addSplat(s: FluidState, splat: Splat): void {
       const w = Math.exp(-(dx * dx + dy * dy) / r2);
       const k = ix(n, i, j);
       foam[k] += (splat.amount * w) / wsum;
-      u[k] += vx * w;
-      v[k] += vy * w;
+      // Steer the surface toward the stream's velocity instead of adding to
+      // it: a pitcher held on a moving path must not keep accelerating it.
+      u[k] += (vx - u[k]) * w;
+      v[k] += (vy - v[k]) * w;
     }
   }
 }
@@ -147,6 +154,15 @@ export function step(s: FluidState, p: StepParams): void {
         u[k] += dt * gx * d;
         v[k] += dt * gy * d;
       }
+    }
+  }
+
+  const damping = p.damping ?? 0;
+  if (damping > 0) {
+    const keep = Math.exp(-damping * dt);
+    for (let k = 0; k < u.length; k++) {
+      u[k] *= keep;
+      v[k] *= keep;
     }
   }
 

@@ -50,8 +50,6 @@ const IMAGE_INFO = {
   alphaType: AlphaType.Opaque,
   colorType: ColorType.RGBA_8888,
 };
-/** Finger speed → pitcher push, scaled down so a wiggle ripples rather than splashes. */
-const VELOCITY_SCALE = 0.5;
 
 /**
  * The cup: runs the fluid sim on the JS thread each animation frame and draws
@@ -174,8 +172,8 @@ export default function LatteStage({ inputs, resetToken, onStats }: LatteStagePr
         active: p.inside,
         x: p.nx,
         y: p.ny,
-        vx: (e.velocityX / (2 * p.r)) * VELOCITY_SCALE,
-        vy: (e.velocityY / (2 * p.r)) * VELOCITY_SCALE,
+        vx: e.velocityX / (2 * p.r),
+        vy: e.velocityY / (2 * p.r),
       };
       pitcher.value = { x: e.x, y: e.y, on: p.inside ? 1 : 0 };
     },

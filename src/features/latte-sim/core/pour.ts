@@ -71,8 +71,16 @@ export function floatShare(height: number): number {
   return 1 - t * t * (3 - 2 * t);
 }
 
-/** Foam cell-units added per mL that floats. Tuned by feel. */
-const FOAM_PER_ML = 2.2;
+/**
+ * Foam cell-units added per mL that floats. High enough that a low pour moving
+ * at about one cup-width per second lays a solid white line. Tuned by feel.
+ */
+const FOAM_PER_ML = 10;
+/**
+ * Share of the pitcher's sideways speed the stream passes to the surface. A
+ * moving stream mostly just moves where it lands; it barely drags the coffee.
+ */
+const STREAM_DRAG = 0.15;
 /** Tint gained per mL that sinks. */
 const TINT_PER_ML = 1 / 160;
 
@@ -95,15 +103,18 @@ export function pour(cup: Cup, input: PourInput, dt: number): number {
     y: input.y,
     radius,
     amount: floatMl * FOAM_PER_ML,
-    vx: input.vx + (Math.random() - 0.5) * push * 0.2,
-    vy: input.vy + (Math.random() - 0.5) * push * 0.2,
+    vx: input.vx * STREAM_DRAG + (Math.random() - 0.5) * push * 0.2,
+    vy: input.vy * STREAM_DRAG + (Math.random() - 0.5) * push * 0.2,
   });
   return ml;
 }
 
+/** Surface friction, 1/s: a pushed surface coasts for roughly 1/SURFACE_DAMPING s. Tuned by feel. */
+const SURFACE_DAMPING = 4;
+
 /** Advance the liquid. `gravity` is the cup tilt in the surface plane. */
 export function settle(cup: Cup, dt: number, gravity: { x: number; y: number }): void {
-  step(cup.fluid, { dt, gravity, viscosity: 0.00002, iterations: 16 });
+  step(cup.fluid, { dt, gravity, viscosity: 0.00002, iterations: 16, damping: SURFACE_DAMPING });
 }
 
 // --- Rendering -----------------------------------------------------------
